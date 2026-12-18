@@ -175,6 +175,55 @@ String taskId = response.getTaskId().get();
 // Poll status using client.dub().getEndToEndDubbingStatus(taskId)
 ```
 
+#### Agentic dubbing
+
+Set `mode` to `agentic` to have an AI agent translate, voice, review and render the video. Omit it or use `standard` for the existing pipeline. The optional `prompt` adds direction and is only used in agentic mode; it does not replace `targetLanguage` or `targetLanguages`, one of which is required.
+
+Agentic task IDs start with `agent_`. Poll the same status endpoint until `SUCCESS`, then fetch the result with the run ID. Agentic tasks can take minutes even for short clips. A run ID may be absent while pending. Status messages can be objects containing `side`, `detail` and `agent`, including on errors.
+
+```java
+import resources.dub.requests.EndToEndDubbingRequestPayload;
+import resources.dub.types.EndToEndDubbingRequestPayloadMode;
+import types.OrchestratorPipelineResult;
+import types.TaskStatus;
+import java.util.Collections;
+import java.util.Optional;
+
+var response = client.dub().endToEndDubbing(EndToEndDubbingRequestPayload.builder()
+    .videoUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ")
+    .sourceLanguage(Languages.EN_US.getValue())
+    .targetLanguages(Collections.singletonList(Languages.HI_IN.getValue()))
+    .mode(EndToEndDubbingRequestPayloadMode.AGENTIC)
+    .prompt("Keep the tone formal.")
+    .build());
+
+String taskId = response.getTaskId()
+    .orElseThrow(() -> new IllegalStateException("Task ID missing"));
+boolean completed = false;
+for (int attempt = 0; attempt < 240; attempt++) { // Wait up to 20 minutes
+    OrchestratorPipelineResult status = client.dub().getEndToEndDubbingStatus(taskId);
+    if (status.getStatus() == TaskStatus.ERROR) {
+        throw new IllegalStateException("Dubbing failed: " + status.getMessage()
+            + "; reason: " + status.getExceptionReason());
+    }
+    if (status.getStatus() == TaskStatus.SUCCESS) {
+        Integer runId = status.getRunId()
+            .orElseThrow(() -> new IllegalStateException("Run ID missing on success"));
+        var result = client.dub().getDubbedRunInfo(Optional.of(runId));
+        System.out.println(result);
+        completed = true;
+        break;
+    }
+    // PENDING: keep polling, even if a run ID is already present.
+    Thread.sleep(5000);
+}
+if (!completed) {
+    throw new IllegalStateException("Timed out waiting for dubbing task " + taskId);
+}
+```
+
+The polling code can throw `InterruptedException`; propagate it or restore the interrupt flag if you catch it. Production backend rollout is pending; SDK release should wait for it.
+
 ## ⚙️ Advanced Usage & Other Features
 
 The Camb AI SDK offers a wide range of capabilities beyond these examples, including:

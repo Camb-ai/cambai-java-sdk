@@ -23,6 +23,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import org.jetbrains.annotations.NotNull;
+import resources.dub.types.EndToEndDubbingRequestPayloadMode;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
 @JsonDeserialize(
@@ -53,6 +54,10 @@ public final class EndToEndDubbingRequestPayload {
 
   private final Optional<Boolean> aiOptimization;
 
+  private final Optional<EndToEndDubbingRequestPayloadMode> mode;
+
+  private final Optional<String> prompt;
+
   private final Map<String, Object> additionalProperties;
 
   private EndToEndDubbingRequestPayload(Optional<Integer> runId, Optional<String> projectName,
@@ -60,6 +65,7 @@ public final class EndToEndDubbingRequestPayload {
       int sourceLanguage, Optional<Integer> targetLanguage, Optional<List<Integer>> targetLanguages,
       Optional<List<Integer>> selectedAudioTracks, Optional<Boolean> addOutputAsAnAudioTrack,
       Optional<List<Integer>> chosenDictionaries, Optional<Boolean> aiOptimization,
+      Optional<EndToEndDubbingRequestPayloadMode> mode, Optional<String> prompt,
       Map<String, Object> additionalProperties) {
     this.runId = runId;
     this.projectName = projectName;
@@ -73,6 +79,8 @@ public final class EndToEndDubbingRequestPayload {
     this.addOutputAsAnAudioTrack = addOutputAsAnAudioTrack;
     this.chosenDictionaries = chosenDictionaries;
     this.aiOptimization = aiOptimization;
+    this.mode = mode;
+    this.prompt = prompt;
     this.additionalProperties = additionalProperties;
   }
 
@@ -136,6 +144,16 @@ public final class EndToEndDubbingRequestPayload {
     return aiOptimization;
   }
 
+  @JsonProperty("mode")
+  public Optional<EndToEndDubbingRequestPayloadMode> getMode() {
+    return mode;
+  }
+
+  @JsonProperty("prompt")
+  public Optional<String> getPrompt() {
+    return prompt;
+  }
+
   @java.lang.Override
   public boolean equals(Object other) {
     if (this == other) return true;
@@ -148,12 +166,12 @@ public final class EndToEndDubbingRequestPayload {
   }
 
   private boolean equalTo(EndToEndDubbingRequestPayload other) {
-    return runId.equals(other.runId) && projectName.equals(other.projectName) && projectDescription.equals(other.projectDescription) && folderId.equals(other.folderId) && videoUrl.equals(other.videoUrl) && sourceLanguage == other.sourceLanguage && targetLanguage.equals(other.targetLanguage) && targetLanguages.equals(other.targetLanguages) && selectedAudioTracks.equals(other.selectedAudioTracks) && addOutputAsAnAudioTrack.equals(other.addOutputAsAnAudioTrack) && chosenDictionaries.equals(other.chosenDictionaries) && aiOptimization.equals(other.aiOptimization);
+    return runId.equals(other.runId) && projectName.equals(other.projectName) && projectDescription.equals(other.projectDescription) && folderId.equals(other.folderId) && videoUrl.equals(other.videoUrl) && sourceLanguage == other.sourceLanguage && targetLanguage.equals(other.targetLanguage) && targetLanguages.equals(other.targetLanguages) && selectedAudioTracks.equals(other.selectedAudioTracks) && addOutputAsAnAudioTrack.equals(other.addOutputAsAnAudioTrack) && chosenDictionaries.equals(other.chosenDictionaries) && aiOptimization.equals(other.aiOptimization) && mode.equals(other.mode) && prompt.equals(other.prompt);
   }
 
   @java.lang.Override
   public int hashCode() {
-    return Objects.hash(this.runId, this.projectName, this.projectDescription, this.folderId, this.videoUrl, this.sourceLanguage, this.targetLanguage, this.targetLanguages, this.selectedAudioTracks, this.addOutputAsAnAudioTrack, this.chosenDictionaries, this.aiOptimization);
+    return Objects.hash(this.runId, this.projectName, this.projectDescription, this.folderId, this.videoUrl, this.sourceLanguage, this.targetLanguage, this.targetLanguages, this.selectedAudioTracks, this.addOutputAsAnAudioTrack, this.chosenDictionaries, this.aiOptimization, this.mode, this.prompt);
   }
 
   @java.lang.Override
@@ -217,6 +235,14 @@ public final class EndToEndDubbingRequestPayload {
     _FinalStage aiOptimization(Optional<Boolean> aiOptimization);
 
     _FinalStage aiOptimization(Boolean aiOptimization);
+
+    _FinalStage mode(Optional<EndToEndDubbingRequestPayloadMode> mode);
+
+    _FinalStage mode(EndToEndDubbingRequestPayloadMode mode);
+
+    _FinalStage prompt(Optional<String> prompt);
+
+    _FinalStage prompt(String prompt);
   }
 
   @JsonIgnoreProperties(
@@ -226,6 +252,10 @@ public final class EndToEndDubbingRequestPayload {
     private String videoUrl;
 
     private int sourceLanguage;
+
+    private Optional<String> prompt = Optional.empty();
+
+    private Optional<EndToEndDubbingRequestPayloadMode> mode = Optional.empty();
 
     private Optional<Boolean> aiOptimization = Optional.empty();
 
@@ -267,6 +297,8 @@ public final class EndToEndDubbingRequestPayload {
       addOutputAsAnAudioTrack(other.getAddOutputAsAnAudioTrack());
       chosenDictionaries(other.getChosenDictionaries());
       aiOptimization(other.getAiOptimization());
+      mode(other.getMode());
+      prompt(other.getPrompt());
       return this;
     }
 
@@ -281,6 +313,38 @@ public final class EndToEndDubbingRequestPayload {
     @JsonSetter("source_language")
     public _FinalStage sourceLanguage(int sourceLanguage) {
       this.sourceLanguage = sourceLanguage;
+      return this;
+    }
+
+    @java.lang.Override
+    public _FinalStage prompt(String prompt) {
+      this.prompt = Optional.ofNullable(prompt);
+      return this;
+    }
+
+    @java.lang.Override
+    @JsonSetter(
+        value = "prompt",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage prompt(Optional<String> prompt) {
+      this.prompt = prompt;
+      return this;
+    }
+
+    @java.lang.Override
+    public _FinalStage mode(EndToEndDubbingRequestPayloadMode mode) {
+      this.mode = Optional.ofNullable(mode);
+      return this;
+    }
+
+    @java.lang.Override
+    @JsonSetter(
+        value = "mode",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage mode(Optional<EndToEndDubbingRequestPayloadMode> mode) {
+      this.mode = mode;
       return this;
     }
 
@@ -446,7 +510,7 @@ public final class EndToEndDubbingRequestPayload {
 
     @java.lang.Override
     public EndToEndDubbingRequestPayload build() {
-      return new EndToEndDubbingRequestPayload(runId, projectName, projectDescription, folderId, videoUrl, sourceLanguage, targetLanguage, targetLanguages, selectedAudioTracks, addOutputAsAnAudioTrack, chosenDictionaries, aiOptimization, additionalProperties);
+      return new EndToEndDubbingRequestPayload(runId, projectName, projectDescription, folderId, videoUrl, sourceLanguage, targetLanguage, targetLanguages, selectedAudioTracks, addOutputAsAnAudioTrack, chosenDictionaries, aiOptimization, mode, prompt, additionalProperties);
     }
   }
 }
