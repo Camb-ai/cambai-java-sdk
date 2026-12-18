@@ -222,7 +222,7 @@ if (!completed) {
 }
 ```
 
-The polling code can throw `InterruptedException`; propagate it or restore the interrupt flag if you catch it. Production backend rollout is pending; SDK release should wait for it.
+The polling code can throw `InterruptedException`; propagate it or restore the interrupt flag if you catch it.
 
 ## ⚙️ Advanced Usage & Other Features
 
